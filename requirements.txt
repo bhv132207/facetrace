@@ -1,0 +1,38 @@
+# === Phase 1: Core FastAPI Backend + SQLite + AdaFace ===
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.12
+pydantic>=2.9.0
+pyyaml>=6.0.1
+pillow>=10.0.0
+numpy>=1.26.0
+opencv-python>=4.8.0
+requests>=2.31.0
+httpx>=0.27.0
+
+# AdaFace official pretrained weights (Phase 1)
+torch>=2.1.0
+transformers>=4.40.0
+huggingface_hub>=0.24.0
+safetensors>=0.4.3
+omegaconf>=2.3.0
+fvcore>=0.1.5
+einops>=0.7.0
+scikit-learn>=1.4.0
+
+# === Phase 2: Stable Diffusion 1.5 Inpainting + CodeFormer ===
+diffusers>=0.30.0
+accelerate>=0.33.0
+torchvision>=0.16.0
+lpips>=0.1.4
+addict>=2.4.0
+lmdb>=1.4.0
+yapf>=0.40.0
+# CodeFormer repo uses its bundled basicsr folder (patched by scripts/download_models.py)
+
+# === Phase 3 (planned): ControlNet + IP-Adapter FaceID + InsightFace ===
+# insightface>=0.7.3
+# onnxruntime>=1.18.0
+
+# === Phase 4 (planned): BiSeNet + 3DDFA_V2 + DifFace ===
+# scipy>=1.11.0

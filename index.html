@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceTrace - Disaster Victim Identification Support</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile top bar -->
+    <header class="mobile-header">
+      <button class="icon-btn" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div class="brand-inline">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>FaceTrace</span>
+      </div>
+      <span class="badge badge-demo">Demo mode</span>
+    </header>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10V7a2 2 0 0 1 2-2h3" />
+            <path d="M18 5h3a2 2 0 0 1 2 2v3" />
+            <path d="M23 18v3a2 2 0 0 1-2 2h-3" />
+            <path d="M10 23H7a2 2 0 0 1-2-2v-3" />
+            <circle cx="14" cy="11.5" r="3.2" />
+            <path d="M8.5 19.5c1.2-2.6 3.2-3.8 5.5-3.8s4.3 1.2 5.5 3.8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>FaceTrace</h1>
+          <p>DVI Forensic Support</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="database" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="8" ry="3" />
+            <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+            <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
+          </svg>
+          <span>Database</span>
+        </button>
+
+        <button class="nav-item" data-section="identify">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+            <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+            <path d="M8 20H6a2 2 0 0 1-2-2v-2" />
+            <circle cx="12" cy="10" r="2.8" />
+            <path d="M7.5 17a4.8 4.8 0 0 1 9 0" />
+          </svg>
+          <span>Identify</span>
+        </button>
+
+        <button class="nav-item" data-section="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>History</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Mock API &middot; Demo mode</span>
+        </div>
+        <p class="sidebar-note">
+          Similarity is not identification. Confirm with DNA, fingerprint or dental records.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Global Toast Container -->
+      <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- ==================== SECTION 1: DATABASE ==================== -->
+      <section class="page-section active" id="section-database" aria-labelledby="db-title">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">Reference Registry</p>
+            <h2 id="db-title">Missing Persons Database</h2>
+            <p class="page-subtitle">Add reference profiles with clear JPG or PNG photos to prioritize DNA testing.</p>
+          </div>
+          <div class="header-metric">
+            <span class="metric-value" id="dbCount">0</span>
+            <span class="metric-label">Profiles Indexed</span>
+          </div>
+        </div>
+
+        <div class="database-layout">
+          <!-- Add Person Form Card -->
+          <div class="card form-card">
+            <div class="card-header">
+              <h3>Add Person</h3>
+              <span class="badge">JPG / PNG &lt; 5 MB</span>
+            </div>
+
+            <form id="addPersonForm" novalidate>
+              <div class="dropzone" id="personDropzone" tabindex="0" role="button" aria-label="Upload person photo">
+                <input type="file" id="personPhotoInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+                <div class="dropzone-empty" id="personDropzoneEmpty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4m0 0-4 4m4-4 4 4" />
+                    <path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
+                  </svg>
+                  <p><strong>Drag &amp; drop</strong> photo here or click to browse</p>
+                  <span>Accepts JPG or PNG under 5 MB</span>
+                </div>
+                <div class="dropzone-preview hidden" id="personDropzonePreview">
+                  <img id="personPreviewImg" alt="Selected person photo preview" />
+                  <button type="button" class="btn-remove-preview" id="clearPersonPhoto" aria-label="Remove selected photo">&times;</button>
+                  <span class="preview-meta" id="personPreviewMeta"></span>
+                </div>
+              </div>
+              <p class="field-error" id="personPhotoError" role="alert"></p>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="personName">Full Name</label>
+                  <input type="text" id="personName" name="name" placeholder="e.g. Aarav Nair" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="personId">Person ID</label>
+                  <input type="text" id="personId" name="id" placeholder="e.g. MP-1047" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="personAge">Age</label>
+                  <input type="number" id="personAge" name="age" min="0" max="120" placeholder="e.g. 34" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="personGender">Gender</label>
+                  <select id="personGender" name="gender" required>
+                    <option value="">Select gender</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Non-binary">Non-binary</option>
+                    <option value="Unknown">Unknown</option>
+                  </select>
+                </div>
+              </div>
+
+              <p class="field-error" id="personFormError" role="alert"></p>
+
+              <button type="submit" class="btn btn-primary btn-block" id="addPersonSubmit">
+                <span>Save to Database</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Saved People Grid -->
+          <div class="card people-card">
+            <div class="card-header people-toolbar">
+              <h3>Saved Profiles</h3>
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input type="search" id="peopleSearch" placeholder="Search by name or ID..." aria-label="Search saved people" />
+              </div>
+            </div>
+
+            <div class="people-grid" id="peopleGrid">
+              <!-- Populated by app.js -->
+            </div>
+
+            <div class="empty-state hidden" id="peopleEmptyState">
+              <p>No matching profiles found.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: IDENTIFY ==================== -->
+      <section class="page-section" id="section-identify" aria-labelledby="identify-title">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">Forensic Workflow</p>
+            <h2 id="identify-title">Identify Case</h2>
+            <p class="page-subtitle">Upload a damaged face photo, mask occluded regions, generate an estimate, and rank candidate matches.</p>
+          </div>
+          <span class="badge badge-demo">Demo mode</span>
+        </div>
+
+        <!-- Step progress indicator -->
+        <ol class="stepper" id="identifyStepper" aria-label="Identification steps">
+          <li class="step active" data-step="1"><span class="step-num">1</span><span class="step-label">Upload</span></li>
+          <li class="step" data-step="2"><span class="step-num">2</span><span class="step-label">Mark Area</span></li>
+          <li class="step" data-step="3"><span class="step-num">3</span><span class="step-label">Reconstruct</span></li>
+          <li class="step" data-step="4"><span class="step-num">4</span><span class="step-label">Compare</span></li>
+          <li class="step" data-step="5"><span class="step-num">5</span><span class="step-label">Match</span></li>
+        </ol>
+
+        <!-- Step 1: Upload Damaged Face Photo -->
+        <div class="card workflow-card" id="stepCard1">
+          <div class="card-header">
+            <h3><span class="step-chip">Step 1</span> Upload Damaged Face Photo</h3>
+            <span class="badge">JPG / PNG &lt; 5 MB</span>
+          </div>
+
+          <div class="dropzone dropzone-wide" id="identifyDropzone" tabindex="0" role="button" aria-label="Upload damaged face photo">
+            <input type="file" id="identifyPhotoInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+            <div class="dropzone-empty" id="identifyDropzoneEmpty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="m21 15-4.5-4.5L7 20" />
+              </svg>
+              <p><strong>Drag &amp; drop</strong> the damaged face photo here, or click to select</p>
+              <span>Supports JPG and PNG files under 5 MB</span>
+            </div>
+            <div class="dropzone-preview hidden" id="identifyDropzonePreview">
+              <img id="identifyPreviewImg" alt="Uploaded damaged face preview" />
+              <button type="button" class="btn-remove-preview" id="clearIdentifyPhoto" aria-label="Remove uploaded photo">&times;</button>
+              <span class="preview-meta" id="identifyPreviewMeta"></span>
+            </div>
+          </div>
+          <p class="field-error" id="identifyPhotoError" role="alert"></p>
+        </div>
+
+        <!-- Step 2: Mark Damaged Area -->
+        <div class="card workflow-card" id="stepCard2">
+          <div class="card-header">
+            <h3><span class="step-chip">Step 2</span> Mark the Damaged Area</h3>
+            <span class="muted-text" id="maskStatusText">Upload a photo to enable masking</span>
+          </div>
+
+          <div class="canvas-toolbar" role="toolbar" aria-label="Mask drawing tools">
+            <div class="tool-group">
+              <button type="button" class="btn btn-tool active" id="toolBrush" data-tool="brush" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z" />
+                  <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7" />
+                </svg>
+                <span>Brush</span>
+              </button>
+              <button type="button" class="btn btn-tool" id="toolEraser" data-tool="eraser" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21" />
+                  <path d="M22 21H7" />
+                </svg>
+                <span>Eraser</span>
+              </button>
+            </div>
+
+            <div class="tool-group brush-size-group">
+              <label for="brushSize">Brush size</label>
+              <input type="range" id="brushSize" min="6" max="64" value="24" disabled />
+              <span id="brushSizeValue">24 px</span>
+            </div>
+
+            <div class="tool-group">
+              <button type="button" class="btn btn-secondary" id="undoMaskBtn" disabled>Undo</button>
+              <button type="button" class="btn btn-secondary" id="clearMaskBtn" disabled>Clear</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <div class="canvas-placeholder" id="canvasPlaceholder">
+              <p>Canvas activates after uploading a damaged photo in Step 1.</p>
+            </div>
+            <div class="canvas-stack hidden" id="canvasStack">
+              <canvas id="photoCanvas" aria-label="Uploaded photo canvas"></canvas>
+              <canvas id="maskCanvas" aria-label="Damaged area mask drawing canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Reconstruct -->
+        <div class="card workflow-card" id="stepCard3">
+          <div class="card-header">
+            <h3><span class="step-chip">Step 3</span> Reconstruct Face</h3>
+            <span class="badge badge-demo">Demo mode</span>
+          </div>
+
+          <div class="action-row">
+            <p class="muted-text">
+              Run reconstruction using the uploaded photo and damaged-region mask.
+              In demo mode, the original image is returned unchanged.
+            </p>
+            <button type="button" class="btn btn-primary" id="reconstructBtn" disabled>
+              <span>Reconstruct</span>
+            </button>
+          </div>
+
+          <div class="loading-panel hidden" id="reconstructLoader" aria-live="polite">
+            <div class="loader-header">
+              <div class="spinner" aria-hidden="true"></div>
+              <span id="reconstructProgressLabel">Preparing image and mask...</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="reconstructProgressBar"></div>
+            </div>
+            <ul class="progress-steps" id="reconstructProgressSteps">
+              <li data-pstep="0">Validating image &amp; mask layer</li>
+              <li data-pstep="1">Analyzing occluded facial landmarks</li>
+              <li data-pstep="2">Synthesizing reconstruction estimate</li>
+              <li data-pstep="3">Preparing comparison output</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 4: Side-by-side & Before/After Slider -->
+        <div class="card workflow-card hidden" id="stepCard4">
+          <div class="card-header">
+            <div>
+              <h3><span class="step-chip">Step 4</span> Reconstruction Comparison</h3>
+            </div>
+            <div class="badge-row">
+              <span class="badge badge-accent">AI-generated estimate</span>
+              <span class="badge badge-demo" id="reconstructModeBadge">Demo mode</span>
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-pane">
+              <div class="pane-label">Original Uploaded Photo</div>
+              <div class="compare-frame">
+                <img id="compareOriginalImg" alt="Original damaged face photo" />
+              </div>
+            </div>
+
+            <div class="compare-pane">
+              <div class="pane-label">
+                <span>Reconstructed Output</span>
+                <span class="tag-inline">AI-generated estimate</span>
+              </div>
+              <div class="compare-frame">
+                <img id="compareReconstructedImg" alt="Reconstructed face estimate" />
+                <span class="overlay-badge">Demo mode</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Before/After Slider -->
+          <div class="slider-section">
+            <div class="pane-label">
+              <span>Before / After Slider</span>
+              <span class="muted-text">Drag divider to compare original and estimate</span>
+            </div>
+            <div class="ba-slider" id="baSlider" aria-label="Before and after comparison slider">
+              <img class="ba-img ba-after" id="baAfterImg" alt="After reconstruction estimate" />
+              <div class="ba-before-wrap" id="baBeforeWrap">
+                <img class="ba-img ba-before" id="baBeforeImg" alt="Before original image" />
+              </div>
+              <div class="ba-handle" id="baHandle" aria-hidden="true">
+                <span class="ba-handle-line"></span>
+                <span class="ba-handle-knob">&harr;</span>
+              </div>
+              <span class="ba-label ba-label-left">Original</span>
+              <span class="ba-label ba-label-right">AI-generated estimate</span>
+              <input type="range" class="ba-range" id="baRange" min="0" max="100" value="50" aria-label="Comparison slider position" />
+            </div>
+          </div>
+
+          <div class="forensic-disclaimer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4m0 4h.01" />
+            </svg>
+            <p><strong>Important:</strong> Similarity is not identification. Confirm with DNA, fingerprint or dental records.</p>
+          </div>
+        </div>
+
+        <!-- Step 5: Match Candidates -->
+        <div class="card workflow-card hidden" id="stepCard5">
+          <div class="card-header">
+            <h3><span class="step-chip">Step 5</span> Candidate Matching</h3>
+            <button type="button" class="btn btn-primary" id="matchBtn">
+              <span>Match</span>
+            </button>
+          </div>
+
+          <div class="match-toolbar">
+            <p class="muted-text">Compare the reconstruction estimate against saved database profiles to rank DNA testing priority.</p>
+            <label class="toggle-control" title="Optional demo toggle to preview the low-confidence threshold state">
+              <input type="checkbox" id="simulateLowScore" />
+              <span>Simulate low score (&lt; 50)</span>
+            </label>
+          </div>
+
+          <div class="loading-inline hidden" id="matchLoader" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Scoring similarity against indexed profiles...</span>
+          </div>
+
+          <div class="no-match-banner hidden" id="noMatchBanner" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z" />
+              <path d="M12 9v4m0 4h.01" />
+            </svg>
+            <div>
+              <strong>No reliable match</strong>
+              <p>The highest similarity score is below 50. Expand the reference registry or proceed directly with DNA / dental verification.</p>
+            </div>
+          </div>
+
+          <div class="candidates-grid" id="candidatesGrid"></div>
+
+          <div class="forensic-disclaimer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4m0 4h.01" />
+            </svg>
+            <p><strong>Important:</strong> Similarity is not identification. Confirm with DNA, fingerprint or dental records.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: HISTORY ==================== -->
+      <section class="page-section" id="section-history" aria-labelledby="history-title">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">Audit Log</p>
+            <h2 id="history-title">Case History</h2>
+            <p class="page-subtitle">Review prior identification runs, top candidate scores, and verification status.</p>
+          </div>
+          <div class="header-metric">
+            <span class="metric-value" id="historyCount">0</span>
+            <span class="metric-label">Total Cases</span>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-header">
+            <h3>Past Cases</h3>
+            <span class="muted-text">Updated from mock API</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Date</th>
+                  <th>Top Candidate</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <!-- Populated by app.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="forensic-disclaimer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4m0 4h.01" />
+            </svg>
+            <p><strong>Important:</strong> Similarity is not identification. Confirm with DNA, fingerprint or dental records.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

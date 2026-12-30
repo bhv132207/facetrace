@@ -1,0 +1,80 @@
+# FaceTrace Backend Configuration
+demo_mode: true  # Set false on GPU (or in Colab) to run SD 1.5 inpainting + CodeFormer
+device: auto  # "auto" (CUDA if available, else CPU), "cuda", or "cpu"
+
+server:
+  host: 127.0.0.1
+  port: 8000
+
+storage:
+  db_path: data/facetrace.db
+  images_dir: data/images
+  weights_dir: weights
+
+uploads:
+  max_size_mb: 5
+  allowed_extensions:
+    - .jpg
+    - .jpeg
+    - .png
+  allowed_content_types:
+    - image/jpeg
+    - image/png
+
+matching:
+  top_k: 5
+  # Cosine similarity mapped to 0-100 scale (0.30 -> 30%).
+  # Tuned from Phase 1 LFW evaluation (min correct=37.38%, max wrong/impostor=17.20%).
+  threshold: 0.30
+  disclaimer: "Similarity is not identification. Confirm with DNA, fingerprint or dental records."
+
+reconstruction:
+  num_guesses: 3
+  codeformer_fidelity_w: 0.7
+  restorer: codeformer  # "codeformer" or "difface" (Phase 4)
+  guidance_scale: 6.5
+  num_inference_steps: 25
+  strength: 0.65
+  init_with_mirror: true
+  apply_color_match: true
+  feather_px: 4
+  prompt: "natural color photograph of a person's face, realistic skin tones, matching lighting, symmetrical features, sharp DSLR portrait, true color"
+  negative_prompt: "black and white, monochrome, grayscale, sketch, drawing, cartoon, illustration, painting, deformed, distorted, asymmetric, mismatched skin tone, seam, blurry, low quality"
+
+# Each model has an explicit on/off switch and lives in /models/<name>.py
+models:
+  # Phase 1
+  adaface:
+    enabled: true
+    repo_id: minchul/cvlface_adaface_ir50_ms1mv2
+    weights_dir: weights/adaface_ir50_ms1mv2
+
+  # Phase 2
+  sd15_inpainting:
+    enabled: true
+    repo_id: runwayml/stable-diffusion-inpainting
+    weights_dir: weights/sd15_inpainting
+  codeformer:
+    enabled: true
+    repo_dir: weights/CodeFormer
+    weights_path: weights/CodeFormer/weights/CodeFormer/codeformer.pth
+    fidelity_w: 0.5
+
+  # Phase 3 (not yet enabled)
+  controlnet:
+    enabled: false
+    repo_id: lllyasviel/sd-controlnet-canny
+  insightface:
+    enabled: false
+    model_pack: buffalo_l
+  ip_adapter_faceid:
+    enabled: false
+    repo_id: h94/IP-Adapter-FaceID
+
+  # Phase 4 (not yet enabled)
+  bisenet:
+    enabled: false
+  tddfa_v2:
+    enabled: false
+  difface:
+    enabled: false
